@@ -562,6 +562,24 @@ export function CajaView({ onLogout, user }: CajaViewProps) {
     return true
   })
 
+  // Una ruta marcada que un filtro (fecha, ruta, entregador) deja de mostrar no puede seguir marcada:
+  // el cuadre guarda todas las marcadas pero suma solo las visibles (1-dic-2026: las rutas 23 y 69
+  // quedaron en el cuadre de Mateo sin sumar al esperado). Se desmarcan y se avisa.
+  const idsVisibles = filteredRoutes.map((r) => r.id).join(",")
+  useEffect(() => {
+    if (selectedRoutes.length === 0 || showAgrupadoModal) return
+    const visibles = new Set(filteredRoutes.map((r) => r.id))
+    const ocultas = selectedRoutes.filter((id) => !visibles.has(id))
+    if (ocultas.length === 0) return
+    const nombres = completedRoutes.filter((r) => ocultas.includes(r.id)).map((r) => r.ruta)
+    setSelectedRoutes(selectedRoutes.filter((id) => visibles.has(id)))
+    toast({
+      title: "Se desmarcaron rutas que ya no se ven",
+      description: `${nombres.length > 0 ? `Ruta${nombres.length > 1 ? "s" : ""} ${nombres.join(", ")}: ` : ""}el filtro las ocultó, así que no se incluyen en el cuadre. Vuelve a marcarlas si las necesitas.`,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsVisibles, selectedRoutes, showAgrupadoModal])
+
   // Función auxiliar para calcular el total efectivo de un pedido
   // Calcula saldo disponible del pedido descontando novedades ya registradas
   const calcularSaldoDisponibleCaja = (order: any): number => {
