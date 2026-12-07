@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -200,6 +200,20 @@ export function CajaView({ onLogout, user }: CajaViewProps) {
   const [duplicadosBD, setDuplicadosBD] = useState<Map<string, { cliente: string | null; fecha: string | null; entregador: string | null; origen: string; cerrado: boolean; cuadreId?: number | null; monto?: number | null; restante?: number | null }>>(new Map())
   const [aplicandoPagoContado, setAplicandoPagoContado] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // Un solo envío a la vez: el botón se bloquea desde el primer clic, antes de las revisiones.
+  // La marca (ref) frena el segundo clic aunque la pantalla aún no se haya redibujado.
+  const confirmandoRef = useRef(false)
+  const confirmarUnaVez = async (enviar: () => Promise<void>) => {
+    if (confirmandoRef.current) return
+    confirmandoRef.current = true
+    setSubmitting(true)
+    try {
+      await enviar()
+    } finally {
+      confirmandoRef.current = false
+      setSubmitting(false)
+    }
+  }
   const [validatingConsignacion, setValidatingConsignacion] = useState(false)
   const [selectedRoutes, setSelectedRoutes] = useState<number[]>([])
   const [showAgrupadoModal, setShowAgrupadoModal] = useState(false)
@@ -4333,7 +4347,7 @@ const handleNoPagoCobro = async (orderId: string, planillaId: number) => {
                 ))}
               </div>
             )}
-            <Button onClick={handleSubmit} disabled={submitting ||
+            <Button onClick={() => confirmarUnaVez(handleSubmit)} disabled={submitting ||
               duplicadosBD.size > 0 ||
               referenciasRepetidasEnForm.size > 0}>
               {submitting ? "Guardando..." : "Confirmar Cuadre"}
@@ -4889,7 +4903,7 @@ const handleNoPagoCobro = async (orderId: string, planillaId: number) => {
             >
               Cancelar
             </Button>
-            <Button onClick={handleSubmitAgrupado} disabled={submitting ||
+            <Button onClick={() => confirmarUnaVez(handleSubmitAgrupado)} disabled={submitting ||
               duplicadosBD.size > 0 ||
               referenciasRepetidasEnForm.size > 0}>
               {submitting ? "Guardando..." : "Confirmar Cuadre"}

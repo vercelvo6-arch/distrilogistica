@@ -3,8 +3,11 @@ import { getDB } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { OBSERVACION_PAGO_ADMINISTRATIVO_DIRECTO } from '@/lib/pago-administrativo'
 import { buscarReferenciasUsadas, referenciasRepetidasDentroDelCuadre } from '@/lib/validar-referencia'
+import { apartarPlanillas, AVISO_CUADRE_EN_CURSO } from '@/lib/candado-cuadre'
 
 export async function POST(request: NextRequest) {
+  let liberarPlanillas: (() => Promise<void>) | null = null
+
   try {
     const session = await getSession()
     if (!session?.user) {
@@ -56,6 +59,12 @@ export async function POST(request: NextRequest) {
         { error: 'La planilla debe estar en ruta, completada o alistada para cuadrar' },
         { status: 400 }
       )
+    }
+
+    // Antes de revisar nada: si otro envío de esta planilla está guardando, este no sigue
+    liberarPlanillas = await apartarPlanillas([planillaId])
+    if (!liberarPlanillas) {
+      return NextResponse.json({ error: AVISO_CUADRE_EN_CURSO }, { status: 409 })
     }
 
     // ── 2. Verificar que no esté ya cuadrada ──────────────────────────────────
@@ -351,6 +360,8 @@ export async function POST(request: NextRequest) {
       { error: 'Error al registrar cuadre', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     )
+  } finally {
+    await liberarPlanillas?.()
   }
 }
 

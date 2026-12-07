@@ -5,9 +5,11 @@ import { handleDBError } from '@/lib/db-helpers'
 import { buscarReferenciasUsadas, esComprobante, referenciasRepetidasDentroDelCuadre } from '@/lib/validar-referencia'
 import { efectivoPagosAdministrativosDelCuadre, OBSERVACION_PAGO_ADMINISTRATIVO } from '@/lib/comision-cuadre'
 import { OBSERVACION_PAGO_ADMINISTRATIVO_DIRECTO } from '@/lib/pago-administrativo'
+import { apartarPlanillas, AVISO_CUADRE_EN_CURSO } from '@/lib/candado-cuadre'
 
 export async function POST(request: Request) {
   const sql = getDB()
+  let liberarPlanillas: (() => Promise<void>) | null = null
 
   try {
     const session = await getSession()
@@ -86,6 +88,12 @@ export async function POST(request: Request) {
     }
 
     const planillaIds = planillas.map((p: any) => p.id)
+
+    // Antes de revisar nada: si otro envío de estas rutas está guardando, este no sigue
+    liberarPlanillas = await apartarPlanillas(planillaIds)
+    if (!liberarPlanillas) {
+      return NextResponse.json({ error: AVISO_CUADRE_EN_CURSO }, { status: 409 })
+    }
 
     // ─── 2. VERIFICAR QUE NO ESTÉN YA CUADRADAS ──────────────────────────────
     const yaCuadradas = await sql`
@@ -750,6 +758,8 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('[CUADRE CAJA POST] ERROR:', error)
     return handleDBError(error, 'CUADRE CAJA POST')
+  } finally {
+    await liberarPlanillas?.()
   }
 }
 
