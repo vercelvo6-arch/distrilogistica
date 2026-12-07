@@ -568,7 +568,7 @@
         <small>① ¿Contaste bien billetes y monedas? ② ¿Anotaste todas las consignaciones? ③ ¿Coinciden fiados, devoluciones y agotados con lo que dice el entregador? ④ ¿Hay algún cobro incluido de más?</small></li>
       <li>Si sigue habiendo diferencia, escribe el motivo en <b>Observaciones</b> y toca <span class="b azul">Confirmar Cuadre</span> <i class="pin">4</i>. Queda marcado “Con Diferencia”.</li>
     </ol>
-    <div class="aviso mal"><b>Una sola vez</b>Toca Confirmar <u>una sola vez</u> y espera el mensaje “Cuadre Registrado”. No lo toques dos veces seguidas: puede dar errores.</div>
+    <div class="aviso ojo"><b>Una sola vez</b>Toca Confirmar y espera: el botón dice “Guardando...” hasta que sale el mensaje “Cuadre Registrado”. Si sale “Este cuadre ya se está guardando”, no lo repitas: espera un momento y míralo en el <b>Historial</b>.</div>
     <div class="aviso mal"><b>No se puede deshacer</b>Al confirmar, el sistema guarda el cuadre y <u>borra el detalle de los pedidos de esas rutas</u>. Revisa todo antes.</div>
   </div>
 
@@ -1000,6 +1000,7 @@
     <li><a href="#ad-rendimiento">6. Rendimiento e incentivos<small>% de devolución</small></a></li>
     <li><a href="#ad-usuarios">7. Usuarios<small>Crear, desactivar</small></a></li>
     <li><a href="#ad-inventario">8. Inventario<small>Subir archivos y leer los cruces</small></a></li>
+    <li><a href="#ad-buscar-pagos">9. Buscar un pago<small>Nequi o cualquier banco</small></a></li>
   </ul>
 
   <div class="caja" id="ad-pago">
@@ -1135,6 +1136,21 @@
     <div class="aviso bien"><b>La fórmula</b>Ajuste para el POS = (lo que el POS facturó − lo que devolvió) − lo que realmente salió. Positivo: se le devuelven unidades al POS; negativo: se le restan.</div>
     <div class="aviso ojo"><b>Ejemplo</b>Facturaron 2 Balance Hombre pero salieron 1 Hombre y 1 Dama: ajuste <b>+1 en Hombre</b> y <b>−1 en Dama</b>.</div>
     <div class="aviso ojo"><b>Importante</b>Solo se cargan planillas alistadas del <u>mes actual</u> que aún no se han cuadrado. Lo anterior se perdió antes de que existiera el respaldo y no se muestra.</div>
+  </div>
+  <div class="caja" id="ad-buscar-pagos">
+    <h3>9. Buscar un pago</h3>
+    <div class="cuando"><b>Úsalo cuando:</b> necesitas saber dónde quedó un Nequi, una transferencia o una consignación. Botón <b>Buscar pagos</b> del menú.</div>
+    <div class="pantalla">
+      <span class="etq">Pantalla de ejemplo · Buscar pagos digitales</span>
+      <span class="campo lleno">10438</span><i class="pin">1</i>
+      <div class="fila"><b>M10438304</b> · Bancolombia · <b>$ 1.000.000</b> · 72 ZENAIDA SARMIENTO<br>Lo registró Alfonso 72 - 84<br>Caja lo contó en el cuadre #742 del 05/12/2026 <i class="pin">2</i></div>
+    </div>
+    <ol class="pasos">
+      <li>Escribe la <b>referencia</b> (completa o una parte) o el <b>nombre del cliente</b> <i class="pin">1</i>. Busca sola mientras escribes, desde 3 letras o números.</li>
+      <li>Cada pago sale en una sola fila, con todo lo que le pasó <i class="pin">2</i>.</li>
+      <li>Si una fila sale <span class="estado" style="background:var(--rojo-bg);color:var(--rojo)">en rojo</span>, ese pago está anotado dos veces: revisa lo que dice el aviso.</li>
+    </ol>
+    <div class="aviso bien"><b>Solo consulta</b>Esta pantalla no cambia nada.</div>
   </div>
   <a class="arriba" href="#administrador">↑ Volver al inicio de Administrador</a>
 </section>

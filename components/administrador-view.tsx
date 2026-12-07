@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { BarChart3, LogOut, Filter, Download, Users, LayoutDashboard, CreditCard, RefreshCw, TrendingUp, Trash2, Boxes } from "lucide-react"
+import { BarChart3, LogOut, Filter, Download, Users, LayoutDashboard, CreditCard, RefreshCw, TrendingUp, Trash2, Boxes, Search } from "lucide-react"
 import type { RouteSheet, User } from "@/lib/types"
 import { formatCOP } from "@/lib/format-utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -17,6 +17,7 @@ import { RepassosView } from "@/components/repasos-view"
 import { RendimientoView } from "@/components/rendimiento-view"
 import { EliminadosView } from "@/components/eliminados-view"
 import { InventarioView } from "@/components/inventario-view"
+import { BuscarPagosView } from "@/components/buscar-pagos-view"
 
 interface AdministradorViewProps {
   onLogout: () => void
@@ -24,7 +25,7 @@ interface AdministradorViewProps {
 }
 
 export function AdministradorView({ onLogout, user }: AdministradorViewProps) {
-  const [selectedView, setSelectedView] = useState<"dashboard" | "general" | "fiados" | "repasos" | "devoluciones" | "productos-devueltos" | "usuarios" | "comisiones" | "rendimiento" | "eliminados" | "inventario">("dashboard")
+  const [selectedView, setSelectedView] = useState<"dashboard" | "general" | "fiados" | "repasos" | "devoluciones" | "productos-devueltos" | "usuarios" | "comisiones" | "rendimiento" | "eliminados" | "inventario" | "buscar-pagos">("dashboard")
   const [routeSheets, setRouteSheets] = useState<RouteSheet[]>([])
   const [loading, setLoading] = useState(true)
   const [filterEntregador, setFilterEntregador] = useState<string>("all")
@@ -209,6 +210,13 @@ export function AdministradorView({ onLogout, user }: AdministradorViewProps) {
               <TrendingUp className="h-4 w-4 mr-2" />
               Rendimiento
             </Button>
+            <Button
+              variant={selectedView === "buscar-pagos" ? "default" : "outline"}
+              onClick={() => setSelectedView("buscar-pagos")}
+            >
+              <Search className="h-4 w-4 mr-2" />
+              Buscar pagos
+            </Button>
             <Link href="/pagos-anticipados">
               <Button variant="outline">
                 <CreditCard className="h-4 w-4 mr-2" />
@@ -247,6 +255,7 @@ export function AdministradorView({ onLogout, user }: AdministradorViewProps) {
           )}
           {selectedView === "eliminados" && <EliminadosView />}
           {selectedView === "inventario" && <InventarioView />}
+          {selectedView === "buscar-pagos" && <BuscarPagosView />}
         </div>
       </main>
     </div>
